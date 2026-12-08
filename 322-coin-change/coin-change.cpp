@@ -1,36 +1,23 @@
 class Solution {
 public:
-   vector<int>dp;
-   int solve(vector<int>&coins,int amount){
-     if(dp.empty()) dp.resize(amount+1,-1);
+    int solve(vector<int>& coins,int sum, int i,vector<vector<int>>&dp){
+        if(sum==0) return 0;
 
-     if(amount==0)
-     return 0;
-     if(amount<0)
-     return INT_MAX;
+        if(i<0) return 1e9;
 
-     if(dp[amount]!=-1)
-     return dp[amount];
+        if(dp[i][sum]!=-1) return dp[i][sum];
+        int lft=1e9;
+        if(coins[i]<=sum){
+         lft=1+solve(coins,sum-coins[i],i,dp);
+        }
+        int rh=solve(coins,sum,i-1,dp);
 
-     int mini=INT_MAX;
-     for(int i=0;i<coins.size();i++){
-    int ans=solve(coins,amount-coins[i]);
-    if(ans!=INT_MAX)
-    mini=min(mini,1+ans);
-     }
-     dp[amount]=mini;
-     return mini;;
-
-
-   }
-
-  
-
-    int coinChange(vector<int>& coins, int amount) {
-        int ans=solve(coins,amount);
-        if(ans==INT_MAX)
-        return -1;
-        return ans;
-        
+        return dp[i][sum]=min(lft,rh);
+    }
+     int coinChange(vector<int>& coins, int amount) {
+        int n=coins.size();
+        vector<vector<int>>dp(n,vector<int>(amount+1,-1));
+        int ans= solve(coins,amount,n-1,dp);
+        return ans >= 1e9 ? -1 : ans;
     }
 };
